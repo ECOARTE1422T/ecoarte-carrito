@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carrito ECOARTE</title>
+
+<style>
+body{
+  font-family: Arial, sans-serif;
+  background:#f5f5f5;
+  margin:0;
+  padding-bottom:100px;
+}
+.producto{
+  background:#e9f7ec;
+  border:2px solid #2ecc71;
+  border-radius:12px;
+  padding:15px;
+  margin:15px;
+}
+.producto h3{
+  margin:0 0 8px 0;
+}
+.precio{
+  color:#0a7c3a;
+  font-weight:bold;
+}
+.btn{
+  background:#2ecc71;
+  color:#000;
+  border:none;
+  padding:10px;
+  width:100%;
+  border-radius:8px;
+  font-size:16px;
+  margin-top:10px;
+}
+.btn:disabled{
+  background:#bbb;
+}
+.agotado{
+  color:red;
+  font-weight:bold;
+}
+
+/* CARRITO FLOTANTE */
+#carrito{
+  position:fixed;
+  bottom:10px;
+  left:10px;
+  right:10px;
+  background:#111;
+  color:#fff;
+  border-radius:15px;
+  padding:10px;
+  z-index:999;
+}
+#carrito h4{
+  margin:0 0 5px 0;
+}
+.item{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:5px;
+}
+.controles button{
+  background:#2ecc71;
+  border:none;
+  padding:5px 10px;
+  font-size:16px;
+  border-radius:5px;
+}
+.enviar{
+  background:#25D366;
+  border:none;
+  width:100%;
+  padding:12px;
+  font-size:18px;
+  border-radius:10px;
+  margin-top:5px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- PRODUCTOS -->
+<div class="producto">
+  <h3>🌿 MODELO 4 – Cántaro Floreado</h3>
+  <div class="precio">BS 170</div>
+  <button class="btn" onclick="agregar('Cántaro Floreado',170)">🛒 Añadir al pedido</button>
+</div>
+
+<div class="producto">
+  <h3>🌀 MODELO 5 – Espiral</h3>
+  <div class="precio">BS 200</div>
+  <button class="btn" onclick="agregar('Espiral',200)">🛒 Añadir al pedido</button>
+</div>
+
+<div class="producto">
+  <h3>□ MODELO 6 – Rústico</h3>
+  <div class="agotado">AGOTADO – Próximamente</div>
+  <button class="btn" disabled>🚫 Temporalmente agotado</button>
+</div>
+
+<!-- CARRITO -->
+<div id="carrito">
+  <h4>🛒 Mi carrito</h4>
+  <div id="lista"></div>
+  <div id="total"></div>
+  <button class="enviar" onclick="enviarWhatsApp()">📲 Enviar pedido por WhatsApp</button>
+</div>
+
+<script>
+let carrito = {};
+
+function agregar(nombre, precio){
+  if(!carrito[nombre]){
+    carrito[nombre] = {precio:precio, cantidad:1};
+  }else{
+    carrito[nombre].cantidad++;
+  }
+  render();
+}
+
+function cambiar(nombre, delta){
+  carrito[nombre].cantidad += delta;
+  if(carrito[nombre].cantidad <= 0){
+    delete carrito[nombre];
+  }
+  render();
+}
+
+function render(){
+  let lista = document.getElementById("lista");
+  lista.innerHTML="";
+  let total = 0;
+
+  for(let p in carrito){
+    let item = carrito[p];
+    total += item.precio * item.cantidad;
+    lista.innerHTML += `
+      <div class="item">
+        <div>${p} (BS ${item.precio})</div>
+        <div class="controles">
+          <button onclick="cambiar('${p}',-1)">−</button>
+          ${item.cantidad}
+          <button onclick="cambiar('${p}',1)">+</button>
+        </div>
+      </div>`;
+  }
+  document.getElementById("total").innerHTML = "<strong>Total: BS "+total+"</strong>";
+}
+
+function enviarWhatsApp(){
+  let texto = "🛒 *Pedido ECOARTE*%0A";
+  let total = 0;
+  for(let p in carrito){
+    let i = carrito[p];
+    texto += `- ${p} x${i.cantidad} (BS ${i.precio})%0A`;
+    total += i.precio * i.cantidad;
+  }
+  texto += `%0A*Total: BS ${total}*`;
+  let url = "https://wa.me/5917841309?text="+texto;
+  window.open(url,"_blank");
+}
+</script>
+
+</body>
+</html>
